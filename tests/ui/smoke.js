@@ -1337,11 +1337,16 @@ const freePort = () => new Promise((r) => { const s = net.createServer(); s.list
       const pvFy2570 = await text(p, '#drPreview');
       await p.click('#drPreview [data-dr-fy-tab="all"]'); await p.waitForTimeout(150);
       const pvText = await text(p, '#drPreview');
-      check('Google Sheets จัดส่งยา: แสดงภาพรวมปีงบ 2570 และกด "ทุกปีงบ" ได้ครบหัวข้อ 1-5',
+      const pvBadge = await text(p, '#drPreview [data-month-card="fy-all"] .dr-month-badge');
+      const pvCopyText = await p.$eval('#drPreview', (el) => el._drTexts?.get('fy-all') || '');
+      check('Google Sheets จัดส่งยา: แสดงภาพรวมปีงบ 2570 และกด "ทุกปีงบ" ได้ครบหัวข้อ 1-5 (ไม่มีอัตราการจัดส่งสำเร็จ)',
         pvFy2570.includes('ภาพรวมปีงบประมาณ 2570')
         && pvText.includes('ภาพรวมทุกปีงบประมาณ')
         && pvText.includes('1. ภาพรวมความสำเร็จ (Key Highlights)')
-        && pvText.includes('ยอดการจัดส่งยาทั้งสิ้น:') && pvText.includes('จำนวนผู้รับบริการทั้งหมด:') && pvText.includes('คิดเป็นอัตราการจัดส่งสำเร็จ:')
+        && pvText.includes('ยอดการจัดส่งยาทั้งสิ้น:') && pvText.includes('จำนวนผู้รับบริการทั้งหมด:')
+        && !pvText.includes('คิดเป็นอัตราการจัดส่งสำเร็จ') && !pvText.includes('อัตราการจัดส่งสำเร็จ')
+        && !pvCopyText.includes('อัตราการจัดส่งสำเร็จ')
+        && pvBadge.includes('ครั้ง') && !pvBadge.includes('%')
         && pvText.includes('2. ช่องทางการจัดส่ง (Delivery Channels)')
         && pvText.includes('ผ่าน Health Rider:') && pvText.includes('ผ่านพัสดุ (Flash Express):')
         && pvText.includes('3. กลุ่มผู้รับบริการและสิทธิการรักษา (Patient Demographics)')

@@ -453,15 +453,13 @@ const pctStr = (v, total) => {
 
 /** สร้างข้อความสรุปมาตรฐาน (1. ภาพรวมความสำเร็จ · 2. ช่องทางการจัดส่ง · 3. กลุ่มผู้รับบริการและสิทธิการรักษา · 4. สรุปรายเดือน · 5. ตามตำบล) สำหรับคัดลอกหรือแสดงผล */
 export function buildMonthReportText(heading, m) {
-  const ok = Number(m.ok || 0), total = Number(m.total || ok), patients = Number(m.patients || 0);
-  const rate = total > 0 ? pctStr(ok, total) : '0%';
+  const ok = Number(m.ok || 0), patients = Number(m.patients || 0);
   const lines = [
     heading,
     '',
     '1. ภาพรวมความสำเร็จ (Key Highlights)',
     `ยอดการจัดส่งยาทั้งสิ้น: ${n(ok)} ครั้ง`,
     `จำนวนผู้รับบริการทั้งหมด: ${n(patients)} ราย`,
-    `คิดเป็นอัตราการจัดส่งสำเร็จ: ${rate} (เฉพาะที่ได้ลงทะเบียนและทำการจัดส่ง)`,
   ];
   const svcs = (m.service || []).filter((x) => x[1] > 0);
   if (svcs.length) {
@@ -555,8 +553,7 @@ export function yearHeading(fy, y) {
 }
 
 function renderMonthCard(heading, m, key, isTotal = false, hidden = false) {
-  const ok = Number(m.ok || 0), total = Number(m.total || ok), patients = Number(m.patients || 0);
-  const rate = total > 0 ? pctStr(ok, total) : '0%';
+  const ok = Number(m.ok || 0), patients = Number(m.patients || 0);
   const svcs = (m.service || []).filter((x) => x[1] > 0);
   const covs = (m.cover || []).filter((x) => x[1] > 0);
   const rigs = (m.rights || []).filter((x) => x[1] > 0);
@@ -569,7 +566,7 @@ function renderMonthCard(heading, m, key, isTotal = false, hidden = false) {
   return `<details class="dr-month-card${isTotal ? ' dr-month-total' : ''}" data-month-card="${esc(key)}" open${hidden ? ' hidden' : ''}>`
     + `<summary class="dr-month-head">`
     + `<span class="dr-month-title"><h3>${esc(heading)}</h3>`
-    + `<span class="small muted dr-month-badge">${n(ok)} ครั้ง (${rate})</span></span>`
+    + `<span class="small muted dr-month-badge">${n(ok)} ครั้ง</span></span>`
     + `<div class="dr-month-actions">`
     + `<button type="button" class="btn btn-o btn-sm" data-dr-copy="${esc(key)}" title="คัดลอกสรุป">คัดลอกสรุป</button>`
     + `</div></summary>`
@@ -577,7 +574,6 @@ function renderMonthCard(heading, m, key, isTotal = false, hidden = false) {
     + '<div class="dr-sec"><h4>1. ภาพรวมความสำเร็จ (Key Highlights)</h4><ul class="dr-kv-list">'
     + `<li><div class="dr-line"><span>ยอดการจัดส่งยาทั้งสิ้น:</span><b class="num">${n(ok)} ครั้ง</b></div></li>`
     + `<li><div class="dr-line"><span>จำนวนผู้รับบริการทั้งหมด:</span><b class="num">${n(patients)} ราย</b></div></li>`
-    + `<li><div class="dr-line"><span>คิดเป็นอัตราการจัดส่งสำเร็จ:</span><b class="num">${rate} <span class="small muted">(เฉพาะที่ได้ลงทะเบียนและทำการจัดส่ง)</span></b></div></li>`
     + '</ul></div>'
     + (svcs.length ? '<div class="dr-sec"><h4>2. ช่องทางการจัดส่ง (Delivery Channels)</h4><ul class="dr-kv-list">'
       + svcs.map(([k, v]) => `<li><div class="dr-line"><span>${esc(channelLabel(k))}:</span><b class="num">${n(v)} ครั้ง (คิดเป็น ${pctStr(v, ok)})</b></div>`
