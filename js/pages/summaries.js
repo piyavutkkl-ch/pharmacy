@@ -484,7 +484,7 @@ export async function loadSummariesData(unit, unitFilter) {
   const base = sb.from('visit_summaries').select(COLS);
   let q;
   if (unit === 'all') {
-    q = (unitFilter && unitFilter !== 'all') ? base.eq('unit_id', unitFilter) : base;
+    q = (unitFilter != null && unitFilter !== 'all') ? base.eq('unit_id', unitFilter) : base;
   } else {
     q = base.eq('unit_id', unit);
   }

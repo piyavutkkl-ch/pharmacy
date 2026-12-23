@@ -470,7 +470,7 @@ function rpc(name, a = {}) {
         const pt = db.patients.find((x) => x.id === r.patient_id), pr = db.profiles.find((x) => x.id === r.actor_id);
         return { ...r, unit_name: db.units.find((x) => x.id === r.unit_id)?.name ?? null, patient_name: pt ? `${pt.first_name} ${pt.last_name}` : null,
           actor_name: pr?.full_name ?? null, actor_email: pr?.email ?? null, actor_role: pr?.role ?? null };
-      }).filter((r) => (!a.p_unit || r.unit_id === a.p_unit)
+      }).filter((r) => (a.p_unit == null || r.unit_id === a.p_unit)
         && (!a.p_action || r.action === a.p_action || (a.p_action === 'read' && ['list', 'view'].includes(r.action)))
         && (!a.p_from || r.at.slice(0, 10) >= a.p_from) && (!a.p_to || r.at.slice(0, 10) <= a.p_to)
         && (!q || `${r.patient_name} ${r.actor_name} ${r.actor_email} ${r.detail}`.toLowerCase().includes(q)))

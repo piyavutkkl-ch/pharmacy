@@ -71,11 +71,11 @@ async function loadCal() {
   if (!trkMonth) return;
   const [y, m] = trkMonth.split('-').map(Number), last = new Date(y, m, 0).getDate();
   const from = `${trkMonth}-01`, to = `${trkMonth}-${pad(last)}`, unit = trkUnit === 'all' ? null : trkUnit;
-  $('#trkCalTitle').textContent = `ปฏิทินผลงานเยี่ยมบ้าน · ${MONTHS_FULL[m - 1]} ${y + 543}${unit ? ' · รพ.สต.' + unitName(unit) : ''}`;
+  $('#trkCalTitle').textContent = `ปฏิทินผลงานเยี่ยมบ้าน · ${MONTHS_FULL[m - 1]} ${y + 543}${unit != null ? ' · รพ.สต.' + unitName(unit) : ''}`;
   $('#trkCal').innerHTML = '<div class="skeleton"></div>';
   let sq = sb.from('visit_summaries').select('id,unit_id,title,image_path,summary_date').gte('summary_date', from).lte('summary_date', to);
   let aq = sb.from('achievements').select('id,unit_id,title,image_path,created_at,work_date').eq('hidden', false).gte('work_date', from).lte('work_date', to);   // วันที่ทำผลงาน (84)
-  if (unit) { sq = sq.eq('unit_id', unit); aq = aq.eq('unit_id', unit); }
+  if (unit != null) { sq = sq.eq('unit_id', unit); aq = aq.eq('unit_id', unit); }
   const [d, su, ac] = await Promise.all([sb.rpc('public_visit_days', { p_from: from, p_to: to, p_unit: unit }), sq, aq]);
   if (seq !== calSeq) return;
   cal = { days: new Map((d.data || []).map((r) => [String(r.day).slice(0, 10), r])), sums: su.data || [], achs: (ac.data || []).map((a) => ({ ...a, day: a.work_date || ymd(new Date(a.created_at)) })) };

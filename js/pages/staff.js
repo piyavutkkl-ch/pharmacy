@@ -208,7 +208,7 @@ export async function loadAchievementsData(unit, unitFilter) {
   const order = (q) => q.order('work_date', { ascending: false }).order('created_at', { ascending: false });
   let filteredQ = sb.from('achievements').select(cols);
   if (unit === 'all') {
-    if (unitFilter && unitFilter !== 'all') filteredQ = filteredQ.eq('unit_id', unitFilter);
+    if (unitFilter != null && unitFilter !== 'all') filteredQ = filteredQ.eq('unit_id', unitFilter);
   } else {
     filteredQ = filteredQ.eq('unit_id', unit);
   }

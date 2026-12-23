@@ -2382,6 +2382,38 @@ const freePort = () => new Promise((r) => { const s = net.createServer(); s.list
       await q.setViewportSize({ width: 1280, height: 900 });
       await q.click(`#trkMonthTabs [data-m="${vm}"]`); await q.waitForTimeout(200);
       check('ปฏิทินผลงาน: กดเดือนเดิมซ้ำ = ปิดปฏิทิน', !(await visible(q, '#trkCalPanel')));
+      // ทดสอบ รพ.สต.ควนกาหลง (unit_id = 0 ต้องไม่ถูกมองเป็น "ทั้งอำเภอ")
+      const d0 = await q.evaluate((d) => {
+        const db = window.__db, m = d.slice(0, 7), v = db.visits.find((x) => x.visit_date === d);
+        const used = new Set([
+          ...db.visits.map((x) => x.visit_date),
+          ...db.visit_summaries.map((x) => x.summary_date),
+          ...db.achievements.map((x) => x.work_date || String(x.created_at).slice(0, 10)),
+        ]);
+        let pick = '';
+        for (let dd = 1; dd <= 28; dd++) {
+          const k = `${m}-${String(dd).padStart(2, '0')}`;
+          if (!used.has(k)) { pick = k; break; }
+        }
+        db.visit_summaries.push({ id: 'cal-sum-0', unit_id: 0, fiscal_year: v.fiscal_year, title: 'สรุปเยี่ยมบ้านควนกาหลง', image_path: null, gallery: [], summary_date: pick, created_at: pick + 'T09:00:00Z' });
+        db.achievements.push({ id: 'cal-ach-0', unit_id: 0, title: 'ผลงานควนกาหลง', hidden: false, work_date: pick, created_at: pick + 'T09:00:00Z', image_path: null });
+        db.achievements.push({ id: 'cal-ach-2', unit_id: v.unit_id, title: 'ผลงานหน่วยอื่นทดสอบ', hidden: false, work_date: d, created_at: d + 'T09:00:00Z', image_path: null });
+        return pick;
+      }, vd);
+      await q.click(`#trkMonthTabs [data-m="${vm}"]`); await q.waitForTimeout(400);
+      await q.click('#trkUnitTabs [data-u="0"]'); await q.waitForTimeout(500);
+      check('ปฏิทินผลงาน (ควนกาหลง id=0): หัวข้อแสดง รพ.สต.ควนกาหลง', (await text(q, '#trkCalTitle')).includes('รพ.สต.ควนกาหลง'), await text(q, '#trkCalTitle'));
+      check('ปฏิทินผลงาน (ควนกาหลง id=0): แสดงวงกลมเฉพาะวันของควนกาหลง ไม่แสดงวันของหน่วยอื่น',
+        await q.$eval(`#trkCal [data-day="${d0}"]`, (b) => b.classList.contains('has') && !b.disabled)
+        && await q.$eval(`#trkCal [data-day="${vd}"]`, (b) => !b.classList.contains('has') && b.disabled));
+      const sum0 = await text(q, '#trkCal .tc-sum');
+      check('ปฏิทินผลงาน (ควนกาหลง id=0): ยอดสรุปเดือนนี้นับเฉพาะควนกาหลง', sum0.includes('สรุปผลงาน 1') && sum0.includes('ผลงานที่โพสต์ 1'), sum0);
+      await q.click(`#trkCal [data-day="${d0}"]`); await q.waitForTimeout(300);
+      const t0 = await text(q, '#trkDay');
+      check('ปฏิทินผลงาน (ควนกาหลง id=0): กดวันแสดงเฉพาะผลงานของ รพ.สต.ควนกาหลง',
+        t0.includes('สรุปเยี่ยมบ้านควนกาหลง') && t0.includes('ผลงานควนกาหลง') && t0.includes('รพ.สต.ควนกาหลง')
+        && !t0.includes('สรุปเยี่ยมบ้านวันทดสอบ') && !t0.includes('ผลงานหน่วยอื่นทดสอบ'), t0);
+      await (await q.$('#trkCalPanel')).screenshot({ path: path.join(SHOTS, 'tracking-calendar-unit0-1280.png') });
       await q.close();
       const r = await open('staff', '#/'); await seedSum(r); await go(r, '#/tracking'); await r.waitForTimeout(600);
       await r.click(`#trkYearTabs [data-y="${visitFy}"]`); await r.waitForTimeout(300);
